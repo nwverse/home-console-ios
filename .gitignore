@@ -1,0 +1,7 @@
+build/
+*.xcodeproj/
+DerivedData/
+.DS_Store
+# 自己的地址、签名、上传密钥编号都放这里
+Private/
+signing/

@@ -1,0 +1,240 @@
+{
+ "site": "家里",
+ "second": "老家",
+ "secondPing": "second",
+ "routes": {
+  "lan": "http://127.0.0.1:8095",
+  "tailscale": "http://100.64.0.10:8095",
+  "outside": "https://home.example.com"
+ },
+ "gated": "example.com",
+ "paths": {},
+ "apps": [
+  {
+   "name": "看片和看书",
+   "apps": [
+    {"id": "jellyfin", "name": "Jellyfin", "desc": "看片", "lan": "http://192.168.1.20:8096", "ext": "https://jellyfin.example.com", "ts": "http://100.64.0.20:8096", "wide": true, "video": true},
+    {"id": "kavita", "name": "Kavita", "desc": "漫画和书", "lan": "http://192.168.1.20:5000", "ext": "https://kavita.example.com", "ts": "http://100.64.0.20:5000"}
+   ]
+  },
+  {
+   "name": "下载和追番",
+   "apps": [
+    {"id": "qbittorrent", "name": "qBittorrent", "desc": "下载、做种", "lan": "http://192.168.1.20:8080", "ext": "https://qbittorrent.example.com", "ts": "http://100.64.0.20:8080", "wide": true},
+    {"id": "sonarr", "name": "Sonarr", "desc": "追番", "lan": "http://192.168.1.20:8989", "ext": "https://sonarr.example.com", "ts": "http://100.64.0.20:8989"},
+    {"id": "prowlarr", "name": "Prowlarr", "desc": "种子站", "lan": "http://192.168.1.20:9696", "ext": "https://prowlarr.example.com", "ts": "http://100.64.0.20:9696"},
+    {"id": "bazarr", "name": "Bazarr", "desc": "找字幕", "lan": "http://192.168.1.20:6767", "ext": "https://bazarr.example.com", "ts": "http://100.64.0.20:6767"}
+   ]
+  },
+  {
+   "name": "网络",
+   "apps": [
+    {"id": "adguard", "name": "AdGuard Home", "desc": "去广告 DNS", "lan": "http://192.168.1.20:3000", "ext": "https://adguard.example.com", "ts": "http://100.64.0.20:3000", "wide": true},
+    {"id": "router", "name": "软路由", "desc": "路由器后台", "lan": "http://192.168.1.1", "darkIcon": true}
+   ]
+  },
+  {
+   "name": "工具",
+   "apps": [
+    {"id": "unraid", "name": "Unraid", "desc": "NAS 后台", "lan": "http://192.168.1.20:80", "ext": "https://unraid.example.com", "ts": "http://100.64.0.20:80", "wide": true},
+    {"id": "syncthing", "name": "Syncthing", "desc": "文件同步", "lan": "http://192.168.1.20:8384", "ext": "https://syncthing.example.com", "ts": "http://100.64.0.20:8384", "container": "syncthing"},
+    {"id": "scrutiny", "name": "Scrutiny", "desc": "硬盘健康", "lan": "http://192.168.1.20:8082", "ext": "https://scrutiny.example.com", "ts": "http://100.64.0.20:8082", "container": "scrutiny", "darkIcon": true},
+    {"id": "dozzle", "name": "Dozzle", "desc": "容器日志", "lan": "http://192.168.1.20:8381", "ext": "https://dozzle.example.com", "ts": "http://100.64.0.20:8381", "container": "dozzle"},
+    {"id": "kopia", "name": "Kopia", "desc": "备份", "lan": "http://192.168.1.20:51515", "ext": "https://kopia.example.com", "ts": "http://100.64.0.20:51515", "container": "kopia"},
+    {"id": "vaultwarden", "name": "Vaultwarden", "desc": "密码库", "lan": "http://192.168.1.20:8222", "ext": "https://vaultwarden.example.com", "ts": "http://100.64.0.20:8222", "container": "vaultwarden", "darkIcon": true},
+    {"id": "uptimekuma", "name": "Uptime Kuma", "desc": "在线监控", "lan": "http://192.168.1.20:3001", "ext": "https://uptimekuma.example.com", "ts": "http://100.64.0.20:3001"}
+   ]
+  }
+ ],
+ "sites": [
+  {
+   "id": "main",
+   "name": "家里",
+   "groups": [
+    {
+     "name": "常用",
+     "pages": [
+      {"id": "ov", "name": "概览", "symbol": "gauge.with.dots.needle.50percent"},
+      {"id": "mon", "name": "监控大盘", "symbol": "chart.xyaxis.line"},
+      {"id": "apps", "name": "应用", "symbol": "square.grid.2x2"},
+      {"id": "topo", "name": "拓扑", "symbol": "point.3.filled.connected.trianglepath.dotted"}
+     ]
+    },
+    {
+     "name": "机器",
+     "pages": [
+      {"id": "res", "name": "本地资源", "symbol": "server.rack"},
+      {"id": "rt", "name": "软路由", "symbol": "wifi.router"},
+      {"id": "mac", "name": "Mac mini", "symbol": "macmini"},
+      {"id": "gpu", "name": "显卡电脑", "symbol": "cpu"},
+      {"id": "vac", "name": "扫地机", "symbol": "robotic.vacuum"},
+      {"id": "jobs", "name": "后台任务", "symbol": "waveform.path.ecg"}
+     ]
+    },
+    {
+     "name": "网络和记录",
+     "pages": [
+      {"id": "dev", "name": "设备", "symbol": "laptopcomputer.and.iphone"},
+      {"id": "dns", "name": "DNS", "symbol": "checkmark.shield"},
+      {"id": "tr", "name": "流量", "symbol": "chart.bar.xaxis"},
+      {"id": "ev", "name": "事件", "symbol": "bell"}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "second",
+   "name": "老家",
+   "groups": [
+    {
+     "name": "老家",
+     "pages": [
+      {"id": "s2-ov", "name": "概览", "symbol": "gauge.with.dots.needle.50percent"},
+      {"id": "s2-dev", "name": "设备", "symbol": "laptopcomputer.and.iphone"}
+     ]
+    }
+   ]
+  }
+ ],
+ "openers": {},
+ "pings": [
+  ["router", "软路由"],
+  ["isp", "运营商"],
+  ["cloudflare", "Cloudflare"],
+  ["google", "Google"],
+  ["second", "老家"],
+  ["relay1", "中转机一"]
+ ],
+ "services": {
+  "jellyfin": "Jellyfin",
+  "qbittorrent": "qBittorrent",
+  "unraid": "Unraid"
+ },
+ "pools": {
+  "fast": "高速盘",
+  "media": "媒体盘"
+ },
+ "wifiNodes": {
+  "Living Room": "客厅",
+  "Bedroom": "卧室"
+ },
+ "dnsClients": {
+  "192.168.1.1": "软路由",
+  "127.0.0.1": "AdGuard 自己"
+ },
+ "dnsUpstreams": {
+  "192.168.1.1": "软路由"
+ },
+ "routerServices": [
+  ["network", "网络"],
+  ["dnsmasq", "DNS 和地址分配"],
+  ["odhcpd", "IPv6 地址分配"],
+  ["miniupnpd", "自动开端口"],
+  ["dropbear", "远程登录"],
+  ["uhttpd", "管理网页"]
+ ],
+ "monitor": [
+  {
+   "name": "外网速度",
+   "fmt": "mbps",
+   "lines": [
+    ["wan.down", "下行"],
+    ["wan.up", "上行"]
+   ]
+  },
+  {
+   "name": "延迟：近处",
+   "fmt": "ms",
+   "lines": [
+    ["ping.isp.ms", "运营商"],
+    ["ping.cloudflare.ms", "Cloudflare"],
+    ["ping.google.ms", "Google"]
+   ]
+  },
+  {
+   "name": "延迟：远处",
+   "fmt": "ms",
+   "lines": [
+    ["ping.second.ms", "老家"],
+    ["ping.relay1.ms", "中转机一"],
+    ["ping.relay2.ms", "中转机二"]
+   ]
+  },
+  {
+   "name": "丢包：远处",
+   "fmt": "loss",
+   "lines": [
+    ["ping.second.loss", "老家"],
+    ["ping.relay1.loss", "中转机一"],
+    ["ping.relay2.loss", "中转机二"]
+   ]
+  },
+  {
+   "name": "连接数",
+   "fmt": "count",
+   "lines": [
+    ["router.conntrack", "软路由"],
+    ["gw.conns", "分流网关"]
+   ]
+  },
+  {
+   "name": "NAS",
+   "fmt": "pct",
+   "top": 100,
+   "lines": [
+    ["nas.cpu", "CPU"],
+    ["nas.mem", "内存"]
+   ]
+  },
+  {
+   "name": "NAS 温度",
+   "fmt": "temp",
+   "lines": [
+    ["temp.coretemp", "CPU"],
+    ["disktemp.fast", "高速盘"],
+    ["disktemp.media", "媒体盘"]
+   ]
+  },
+  {
+   "name": "NAS 硬盘用量",
+   "fmt": "pct",
+   "top": 100,
+   "lines": [
+    ["disk.mnt_fast", "高速盘"],
+    ["disk.mnt_media", "媒体盘"]
+   ]
+  },
+  {
+   "name": "下载",
+   "fmt": "mbps",
+   "lines": [
+    ["qb.dl", "下载"],
+    ["qb.up", "上传"]
+   ]
+  },
+  {
+   "name": "中转机收流量",
+   "fmt": "mbps",
+   "lines": [
+    ["relay.relay1.rx", "中转机一"],
+    ["relay.relay2.rx", "中转机二"]
+   ]
+  },
+  {
+   "name": "中转机 CPU",
+   "fmt": "pct",
+   "lines": [
+    ["relay.relay1.cpu", "中转机一"],
+    ["relay.relay2.cpu", "中转机二"]
+   ]
+  }
+ ],
+ "gpuName": "显卡电脑",
+ "macService": "主服务",
+ "vacuum": {
+  "plan": "static/plan.png",
+  "size": [1000, 800 ],
+  "crop": [0, 0, 1000, 800 ],
+  "allNote": "所有房间都会扫。"
+ }
+}

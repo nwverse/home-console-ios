@@ -1,0 +1,10 @@
+// 默认值，直接能在模拟器上跑。真机和上架要改的写到 Private/Local.xcconfig（不进仓库），会盖掉这里的
+APP_BUNDLE_ID = com.example.homeconsole
+APP_PROFILE =
+APP_SIGN_IDENTITY = Apple Development
+CODE_SIGN_STYLE = Automatic
+DEVELOPMENT_TEAM =
+// 自己的 App 也想能跳过去：填它的 scheme，再写进 Home.json 的 openers
+EXTRA_SCHEME_1 =
+EXTRA_SCHEME_2 =
+#include? "../Private/Local.xcconfig"
