@@ -329,7 +329,7 @@ extension Fmt {
 
 /// 哪些页有原生的；没有的照旧显示网页
 enum NativePages {
-    static let kinds: Set<String> = ["ov", "mac", "gpu", "jobs", "vac", "apps", "dev", "rt", "res", "ev", "dns", "tr", "mon", "s2-ov", "s2-dev"]
+    static let kinds: Set<String> = ["ov", "mac", "ci", "gpu", "jobs", "vac", "apps", "dev", "rt", "res", "ev", "dns", "tr", "mon", "s2-ov", "s2-dev"]
     static func has(_ key: String) -> Bool { kinds.contains(Pages.item(key)?.native ?? key) }
 }
 
@@ -342,6 +342,7 @@ struct PageHost: View {
             switch Pages.item(key)?.native ?? key {
             case "ov": OverviewPage()
             case "mac": MacPage()
+            case "ci": CiPage()
             case "gpu": GpuPage()
             case "jobs": JobsPage()
             case "apps": AppsPage()

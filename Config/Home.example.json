@@ -66,6 +66,7 @@
       {"id": "res", "name": "本地资源", "symbol": "server.rack"},
       {"id": "rt", "name": "软路由", "symbol": "wifi.router"},
       {"id": "mac", "name": "Mac mini", "symbol": "macmini"},
+      {"id": "ci", "name": "帮忙编译的 Mac", "symbol": "macbook"},
       {"id": "gpu", "name": "显卡电脑", "symbol": "cpu"},
       {"id": "vac", "name": "扫地机", "symbol": "robotic.vacuum"},
       {"id": "jobs", "name": "后台任务", "symbol": "waveform.path.ecg"}
@@ -230,6 +231,7 @@
   }
  ],
  "gpuName": "显卡电脑",
+ "ci": {"name": "笔记本", "worker": "worker", "nightly": "nightly"},
  "macService": "主服务",
  "vacuum": {
   "plan": "static/plan.png",

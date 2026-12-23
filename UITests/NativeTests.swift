@@ -7,7 +7,7 @@ final class NativeTests: XCTestCase {
     private func shot(_ n: String) { try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: env["KC_SHOTS"] ?? NSTemporaryDirectory()).appendingPathComponent(n + ".png")) }
 
     func testPages() {
-        let marks = ["ov": "公网 IP", "mac": "CPU 每核", "gpu": "最近的片子", "jobs": "正在进行", "vac": "耗材",
+        let marks = ["ov": "公网 IP", "mac": "CPU 每核", "ci": "正在跑和排队", "gpu": "最近的片子", "jobs": "正在进行", "vac": "耗材",
                      "apps": "看片和看书", "dev": "全部设备", "rt": "拿着地址的设备", "res": "CPU 温度", "ev": "最近 3 天一共",
                      "dns": "24 小时查询", "tr": "每小时流量", "mon": "外网速度", "s2-ov": "QNAP CPU", "s2-dev": "最近上下线"]
         for (fold, tag) in [(CGFloat.pi, "open"), (0, "shut")] {
@@ -58,6 +58,17 @@ final class NativeTests: XCTestCase {
         app.alerts.buttons["取消"].tap(); XCTAssertFalse(app.staticTexts["假接口收到"].waitForExistence(timeout: 2))
         b.tap(); app.alerts.buttons["响一声"].tap()
         XCTAssertTrue(app.staticTexts["假接口收到"].waitForExistence(timeout: 10)); shot("done")
+    }
+    /// 帮忙编译的 Mac：暂停要先问；取消不发，确认才发
+    func testWorkerAsksFirst() throws {
+        let mock = try XCTUnwrap(env["KC_MOCK_ACT"])
+        app.launchEnvironment = ["KC_PAGE": "ci", "KC_EXT": mock]; app.launch()
+        let b = app.buttons.matching(NSPredicate(format: "label IN {'暂停接活', '继续接活'}")).firstMatch
+        XCTAssertTrue(b.waitForExistence(timeout: 25)); XCTAssertTrue(b.wait(for: \.isEnabled, toEqual: true, timeout: 15))
+        b.tap(); XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 5)); shot("ci-ask")
+        app.alerts.buttons["取消"].tap(); XCTAssertFalse(app.staticTexts["假接口收到"].waitForExistence(timeout: 2))
+        b.tap(); app.alerts.buttons.matching(NSPredicate(format: "label IN {'暂停', '继续'}")).firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["假接口收到"].waitForExistence(timeout: 10)); shot("ci-done")
     }
 }
 

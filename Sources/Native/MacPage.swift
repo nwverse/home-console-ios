@@ -98,19 +98,34 @@ struct MacPage: View {
         }
     }
 
+    /// 按「是什么」汇总：名字、在干什么、占整台机器多少。控制台没给汇总时退回单个进程
     private func busiest(_ d: J) -> some View {
-        Panel(title: "占用最多的程序") {
+        let cores = max(d.static.ncpu.num ?? Double(d.cpu.cores.arr.count), 1), total = max(d.mem.total.num ?? 1, 1)
+        let cpu = { (x: J) in (x.cpu.num ?? 0) / cores }, mem = { (x: J) in (x.rss.num ?? 0) / total * 100 }
+        return Panel(title: "哪些程序最占资源") {
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: 28) { top("CPU", d.top_cpu, cpu: true).frame(minWidth: 230); top("内存", d.top_mem, cpu: false).frame(minWidth: 230) }
-                VStack(alignment: .leading, spacing: 16) { top("CPU", d.top_cpu, cpu: true); top("内存", d.top_mem, cpu: false) }
+                HStack(alignment: .top, spacing: 28) { uses("CPU", d.by_job.exists ? d.by_job : d.top_cpu, cpu, percent(cpu)).frame(minWidth: 230); uses("内存", d.by_mem.exists ? d.by_mem : d.top_mem, mem) { Fmt.gib($0.rss.num) }.frame(minWidth: 230) }
+                VStack(alignment: .leading, spacing: 18) { uses("CPU", d.by_job.exists ? d.by_job : d.top_cpu, cpu, percent(cpu)); uses("内存", d.by_mem.exists ? d.by_mem : d.top_mem, mem) { Fmt.gib($0.rss.num) } }
             }
+            Text("百分比是占整台机器的多少，同一样东西的所有进程加在一起。").font(.caption2).foregroundStyle(Ink.sub)
         }
     }
-    private func top(_ t: String, _ l: J, cpu: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 7) {
+    private func percent(_ f: @escaping (J) -> Double) -> (J) -> String { { x in String(format: f(x) >= 10 ? "%.0f%%" : "%.1f%%", f(x)) } }
+    private func uses(_ t: String, _ l: J, _ share: @escaping (J) -> Double, _ value: @escaping (J) -> String) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
             Text(t).font(.caption.weight(.medium)).foregroundStyle(Ink.sub)
-            ForEach(Array(l.arr.prefix(6).enumerated()), id: \.offset) { _, p in
-                Line(name: p.job.str ?? p.name.str ?? "?", value: cpu ? (p.cpu.num.map { String(format: "%.0f%%", $0) } ?? Fmt.none) : Fmt.gib(p.rss.num))
+            ForEach(Array(l.arr.prefix(6).enumerated()), id: \.offset) { _, x in
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(x.job.str ?? x.name.str ?? "?").foregroundStyle(Ink.text)
+                        Spacer(minLength: 8)
+                        Text(value(x)).fontWeight(.medium).foregroundStyle(Ink.text).digits()
+                    }
+                    .font(.footnote)
+                    Bar(value: share(x))
+                    if let w = x.desc.str { Text(w).font(.caption2).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true) }
+                }
+                .accessibilityElement(children: .combine)
             }
         }
     }

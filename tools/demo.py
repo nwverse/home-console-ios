@@ -58,9 +58,18 @@ def macmini(q):
     job = lambda n, **k: dict({"name": n, "loaded": True, "pid": 400, "rss": 0.4 * G, "cpu": 3, "up_s": 9 * DAY}, **k)
     prog = [{"name": n, "cpu": c, "rss": m * G} for n, c, m in [("node", 41, 1.9), ("python3", 22, 0.8), ("WindowServer", 14, 0.6), ("Safari", 9, 2.4), ("mds", 5, 0.3), ("kernel_task", 4, 0.2)]]
     return {"age": 3, "cpu": {"busy": 32, "user": 25, "sys": 7, "cores": [core(i) for i in range(10)], "clusters": {"P": 41, "E": 19}}, "freq": {"P": 3900, "E": 2100}, "load": [3.1, 2.8, 2.6],
-            "static": {"os": "macOS 27", "clusters": [["P", [0, 1, 2, 3]], ["E", [4, 5, 6, 7, 8, 9]]]}, "mem": {"total": 24 * G, "used": 14.6 * G, "swap_used": 0.4 * G, "app": 9.2 * G, "wired": 3.1 * G, "comp": 1.6 * G, "cached": 6.4 * G, "pressure": 31, "plevel": 1},
+            "static": {"os": "macOS 27", "ncpu": 10, "clusters": [["P", [0, 1, 2, 3]], ["E", [4, 5, 6, 7, 8, 9]]]}, "mem": {"total": 24 * G, "used": 14.6 * G, "swap_used": 0.4 * G, "app": 9.2 * G, "wired": 3.1 * G, "comp": 1.6 * G, "cached": 6.4 * G, "pressure": 31, "plevel": 1},
             "gpu": {"busy": 11, "freq": 620}, "vols": [{"name": "硬盘", "pct": 63, "avail": 370 * GB, "total": TB}], "io": {"r": 9e6, "w": 4e6}, "temp": {"cpu": 58, "gpu": 51}, "fans": [{"rpm": 1000}], "power": {"sys": 21, "chip": 13, "cpu": 9}, "uptime": 23 * DAY,
-            "kc": {"ok": True, "ms": 4.2}, "services": [job("控制台"), job("采集"), job("每日备份", pid=None, periodic=True, log_t=now() - 7 * HOUR, last_exit=0)], "top_cpu": prog, "top_mem": sorted(prog, key=lambda p: -p["rss"])}
+            "kc": {"ok": True, "ms": 4.2}, "services": [job("控制台"), job("采集"), job("每日备份", pid=None, periodic=True, log_t=now() - 7 * HOUR, last_exit=0)], "top_cpu": prog, "top_mem": sorted(prog, key=lambda p: -p["rss"]),
+            "by_job": [{"name": n, "cpu": c, "desc": w} for n, c, w in [("主服务", 88, "收发消息、排任务"), ("网页内容", 41, "浏览器里开着的网页"), ("屏幕显示", 22, "把所有窗口画到屏幕上"), ("系统搜索索引", 9, "聚焦搜索给文件建索引"), ("系统日志", 4, "收集各程序的日志")]],
+            "by_mem": [{"name": n, "rss": m * G, "desc": w} for n, m, w in [("虚拟机", 4.6, "几个服务都装在这里面"), ("网页内容", 2.4, "浏览器里开着的网页"), ("主服务", 1.9, "收发消息、排任务"), ("系统组件", 1.7, "几百个零碎的系统程序加起来"), ("系统搜索索引", 0.8, "聚焦搜索的索引库")]]}
+
+def ci():
+    t = now(); run = lambda what, branch, state, h, **k: dict({"what": what, "branch": branch, "state": state, "created": t - h * HOUR - 60, "start": t - h * HOUR}, **k)
+    return {"t": t, "age": 6, "mbp_t": t, "mbp_paused": False, "mbp": {"cpu": 46, "mem_free": 58, "mem_size": 32 * 1024 ** 3, "disk_size": TB, "disk_free": 214 * GB, "ac": True, "batt": 100, "idle_s": 1500, "online": True, "busy": True, "sims": 2},
+            "runs": [run("全页面检查", "main", "running", 0.4, where="笔记本", step="Sweep"), run("编译和测试", "feature/search", "running", 0.1, where="台式机", step="Build for testing"), run("编译和测试", "fix/login", "queued", 0.05)] +
+                    [run("编译和测试", b, "done", h, where=w, result=r, end=t - h * HOUR + 700) for b, h, w, r in [("feature/search", 2, "笔记本", "success"), ("fix/login", 3, "台式机", "failure"), ("main", 6, "笔记本", "success")]],
+            "sweep": {"running": False, "paused": False, "next": (t // DAY + 1) * DAY, "plan": [{"seg": f"第 {i} 组"} for i in (3, 4, 5)], "done": [{"seg": f"第 {i} 组", "where": "笔记本", "t": t - (5 + i) * HOUR, "result": "success"} for i in (1, 2)]}}
 
 def gpu():
     t = now(); run = lambda n, h, r, **k: dict({"name": n, "start": t - h * HOUR, "dur": 1500, "result": r, "w": 1920, "h": 1080, "frames": 240, "steps": 30}, **k)
@@ -150,7 +159,7 @@ def events(q):
     t = now(); e = lambda h, src, msg, level="warn", state="recovered", why="自己恢复了": {"t": t - h * HOUR, "src": src, "msg": msg, "level": level, "state": state, "resolved": state == "recovered", "why": why}
     return [e(2, "NAS", "媒体盘用了 91%，该清理了", state="open"), e(5, "选路", "中转机一丢包 12%，已换到中转机二"), e(9, "维护", "软路由升级", "info"), e(26, "外网", "重新拨号，断了 20 秒"), e(31, "选路", "中转机二延迟变高"), e(31.2, "选路", "中转机二延迟变高"), e(50, "Mac", "备份比平时慢", state="quiet")]
 
-API = {"api/whoami": lambda q: {"can_act": True}, "api/overview": lambda q: overview(), "api/resources": lambda q: resources(), "api/x/macmini": macmini, "api/x/gpu": lambda q: gpu(), "api/x/nas": nas, "api/x/router": router, "api/x/second": second,
+API = {"api/whoami": lambda q: {"can_act": True}, "api/overview": lambda q: overview(), "api/resources": lambda q: resources(), "api/x/macmini": macmini, "api/x/ci": lambda q: ci(), "api/x/gpu": lambda q: gpu(), "api/x/nas": nas, "api/x/router": router, "api/x/second": second,
        "api/x/backup": lambda q: {"sources": [{"name": n, "state": "正常", "last_ok": {"t": now() - 6 * HOUR, "size": s * GB}} for n, s in [("照片", 410), ("文档", 38)]]}, "api/x/bus": bus, "api/x/tasks": lambda q: {"age": 20, "tasks": [{"name": "媒体库扫描", "cpu": 0.8, "pct": 40}]}, "api/x/vacuum": lambda q: vacuum(),
        "api/devices": lambda q: [{"mac": mac(i), "name": n, "host": n, "ip": ip, "deco": {"deco_name": node, "band": band, "online": True}, "down24": d * GB, "up24": u * GB, "expires": now() + 40000} for i, (n, ip, node, band, d, u) in enumerate(DEVICES)],
        "api/live": lambda q: {"devices": {mac(i): {"routes": {"直连": {"down": wave(now(), d[4] / 8, d[4] / 16, i), "up": wave(now(), d[5] / 8, d[5] / 16, i)}}} for i, d in enumerate(DEVICES)}},
